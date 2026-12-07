@@ -16,20 +16,45 @@
       <p id="session-banner" class="muted">加载会话…</p>
     </header>
     <div id="flash-bar" class="flash hidden"></div>
+
+    <!-- LT04 · 染色配料绑定板：不预绑未收口槽 -->
+    <section class="card lt04-panel">
+      <div class="card-head">
+        <h2>染色加脂 · 配料绑定候选</h2>
+        <button type="button" id="btn-bind-refresh" class="btn-mini">刷新绑定板</button>
+      </div>
+      <p class="section-note" id="binding-rule">加载中…</p>
+      <div class="board-stats" id="binding-stats"></div>
+      <div class="two-col">
+        <div>
+          <h3 style="color:#8fd6a6">✅ 可预绑（已收口血缘内正式鼓）</h3>
+          <div id="bindable-board"></div>
+        </div>
+        <div>
+          <h3 style="color:#ef8a7c">⛔ 阻断槽（占槽未收口 · 染色配料不预绑）</h3>
+          <div id="blocked-board"></div>
+        </div>
+      </div>
+    </section>
+
     <section class="card">
-      <div class="card-head"><h2>在仓数据</h2><button type="button" id="btn-refresh">刷新</button></div>
+      <div class="card-head"><h2>在仓数据（染色加脂记录）</h2><button type="button" id="btn-refresh">刷新</button></div>
       <div id="data-table"></div>
     </section>
     <section class="card">
-      <h2>本工序写入</h2>
+      <h2>本工序写入（配料绑定受守卫）</h2>
       <form id="action-form" class="grid-form" data-write-only>
         <label>dye_no<input name="dye_no" type="text" required /></label>
-        <label>drum_no<input name="drum_no" type="text" required /></label>
-        <label>fat_pct<input name="fat_pct" type="number" required /></label>
-        <label>status<input name="status" type="text" required /></label>
+        <label>drum_no（仅限绑定板绿灯正式鼓）
+          <input name="drum_no" id="dye-drum-no" type="text" list="dye-bindable-list" required placeholder="如 DRUM-LT04-OK" />
+          <datalist id="dye-bindable-list"></datalist>
+        </label>
+        <label>fat_pct<input name="fat_pct" type="number" step="0.1" required /></label>
+        <label>status<input name="status" type="text" required placeholder="待染" /></label>
         <label>note<input name="note" type="text" /></label>
-        <button type="submit" data-write-only>提交写入</button>
+        <button type="submit" data-write-only>提交配料</button>
       </form>
+      <p class="section-note">对未收口血缘鼓（含候场 SD- 影子对应的申请号）提交配料，写口整笔挡回：<span class="code-chip">LT04-PICKLE-UNCLOSED</span>。</p>
     </section>
     <section class="card">
       <h2>工序汇总</h2>

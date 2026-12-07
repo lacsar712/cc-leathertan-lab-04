@@ -1,10 +1,16 @@
 # -*- coding: utf-8 -*-
-"""皮革鞣制台 · 染色加脂（轧染色牢度/硫变仪/层压抽真空/奶酪盐渍/渥堆翻堆/宝石切向/钟表游丝 禁同骨）。"""
+"""皮革鞣制台 · 染色加脂（LT04：染色配料不预绑未收口槽）。"""
 from __future__ import annotations
 
 from typing import Any
 
 from db import audit, connect, now_iso
+from services.lt04_common import (
+    REFUSE_UNCLOSED,
+    GateRefused,
+    is_closed_pickle,
+    slot_key_of,
+)
 
 
 def list_items(limit: int = 200) -> list[dict[str, Any]]:
@@ -33,6 +39,28 @@ def create_item(payload: dict[str, Any], actor: str) -> dict[str, Any]:
     if data.get("status") in (None, ""):
         raise ValueError("status不能为空")
     data["fat_pct"] = float(data["fat_pct"])
+    # LT04 染色配料守卫：不预绑未收口槽血缘内的鼓
+    drum_no = str(data.get("drum_no") or "").strip()
+    if drum_no:
+        with connect() as conn:
+            drum_row = conn.execute(
+                "SELECT * FROM tan_drum WHERE drum_no=? ORDER BY id DESC LIMIT 1", (drum_no,)
+            ).fetchone()
+            if drum_row is not None:
+                d = dict(drum_row)
+                p_row = conn.execute(
+                    "SELECT * FROM pickle_bath WHERE hide_lot=? ORDER BY id DESC LIMIT 1",
+                    (d.get("hide_lot"),),
+                ).fetchone()
+                if p_row is not None and not is_closed_pickle(dict(p_row)):
+                    p = dict(p_row)
+                    raise GateRefused(
+                        REFUSE_UNCLOSED,
+                        f"染色配料拒绝预绑：鼓次 {drum_no} 的浸酸血缘槽 "
+                        f"{slot_key_of(p)} 未收口（占槽红灯）；拒因码 {REFUSE_UNCLOSED}",
+                        {"drum_no": drum_no, "slot_key": slot_key_of(p),
+                         "hide_lot": p.get("hide_lot"), "refuse_code": REFUSE_UNCLOSED},
+                    )
     data["created_at"] = now_iso()
     data["updated_at"] = now_iso()
     data["actor"] = actor or data.get("actor") or "system"
@@ -72,6 +100,48 @@ def update_status(item_id: int, status: str, actor: str) -> dict[str, Any]:
     if not item:
         raise ValueError("记录不存在")
     return item
+
+
+# ===================== LT04 · 染色配料绑定候选（不预绑未收口槽） =====================
+
+def binding_board() -> dict[str, Any]:
+    """染色配料绑定看板：可配料的鼓仅限已收口槽位血缘内的正式鼓；未收口槽列入 blocked。"""
+    with connect() as conn:
+        pickles = [dict(r) for r in conn.execute("SELECT * FROM pickle_bath ORDER BY id ASC").fetchall()]
+        drums = [dict(r) for r in conn.execute("SELECT * FROM tan_drum ORDER BY id ASC").fetchall()]
+    drums_by_lot: dict[str, list[dict[str, Any]]] = {}
+    for d in drums:
+        drums_by_lot.setdefault(str(d.get("hide_lot")), []).append(d)
+
+    bindable: list[dict[str, Any]] = []
+    blocked: list[dict[str, Any]] = []
+    for p in pickles:
+        key = slot_key_of(p)
+        lot = str(p.get("hide_lot") or "")
+        slot_drums = drums_by_lot.get(lot, [])
+        if is_closed_pickle(p):
+            for d in slot_drums:
+                bindable.append({
+                    "drum_no": d.get("drum_no"), "hide_lot": lot,
+                    "pickle_no": p.get("pickle_no"), "slot_key": key,
+                    "close_stamp": p.get("close_stamp"), "lineage_key": lot,
+                    "ref_class": "formal",
+                })
+        else:
+            blocked.append({
+                "slot_key": key, "pickle_no": p.get("pickle_no"), "hide_lot": lot,
+                "reason_code": REFUSE_UNCLOSED,
+                "reason_text": "浸酸未收口，染色配料不预绑该槽（即使候场已有心愿/影子）",
+                "formal_drum_count": len(slot_drums),
+            })
+    return {
+        "title": "染色加脂 · 配料绑定候选",
+        "rule": "染色配料只预绑已收口槽位血缘集合内的正式鼓；未收口占槽一律不预绑",
+        "bindable_drums": bindable,
+        "blocked_slots": blocked,
+        "bindable_count": len(bindable),
+        "blocked_count": len(blocked),
+    }
 
 
 def search_keyword(kw: str) -> list[dict[str, Any]]:

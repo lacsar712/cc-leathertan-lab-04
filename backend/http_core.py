@@ -129,6 +129,111 @@ def handle(method: str, path: str, body: dict | None, cookies: dict, headers: di
             return json_bytes({"error": "未登录"}, 401) + (None, None, None)
         return json_bytes(gate.board()) + (None, None, None)
 
+    # ===================== LT04 · 未闭酸偷登鼓：三服务分治路由 =====================
+    from services.lt04_common import GateRefused
+
+    def _svc(slug: str):
+        return import_module(f"services.{slug}")
+
+    def _auth_get():
+        try:
+            require_login(req)
+            return None
+        except PermissionError:
+            return json_bytes({"error": "未登录"}, 401) + (None, None, None)
+
+    def _auth_write():
+        try:
+            return require_write(req)
+        except PermissionError as e:
+            return None, json_bytes({"error": str(e)}, 403) + (None, None, None)
+
+    if method == "GET" and path == "/api/lt04/reconcile":
+        denied = _auth_get()
+        if denied:
+            return denied
+        return json_bytes(gate.reconcile()) + (None, None, None)
+
+    if method == "GET" and path == "/api/pickles/occupancy":
+        denied = _auth_get()
+        if denied:
+            return denied
+        return json_bytes(_svc("pickles_svc").occupancy_board()) + (None, None, None)
+
+    if method == "GET" and path.startswith("/api/pickles/") and path.endswith("/card"):
+        denied = _auth_get()
+        if denied:
+            return denied
+        parts = path.strip("/").split("/")
+        try:
+            card_id = int(parts[2])
+        except Exception:
+            return json_bytes({"error": "bad id"}, 400) + (None, None, None)
+        try:
+            return json_bytes(_svc("pickles_svc").detail_card(card_id)) + (None, None, None)
+        except ValueError as e:
+            return json_bytes({"error": str(e)}, 404) + (None, None, None)
+
+    if method == "POST" and path.startswith("/api/pickles/") and path.endswith("/close"):
+        auth_out = _auth_write()
+        if isinstance(auth_out, tuple) and len(auth_out) == 2:
+            return auth_out[1]
+        u = auth_out
+        parts = path.strip("/").split("/")
+        try:
+            close_id = int(parts[2])
+        except Exception:
+            return json_bytes({"error": "bad id"}, 400) + (None, None, None)
+        try:
+            item = _svc("pickles_svc").close_pickle(close_id, body or {}, u["username"])
+        except ValueError as e:
+            return json_bytes({"error": str(e)}, 400) + (None, None, None)
+        return json_bytes({"item": item, "ok": True}) + (None, None, None)
+
+    if method == "GET" and path == "/api/drums/waiting":
+        denied = _auth_get()
+        if denied:
+            return denied
+        sort = req.query.get("sort") or "seq"
+        return json_bytes(_svc("drums_svc").waiting_board(sort=sort)) + (None, None, None)
+
+    if method == "GET" and path == "/api/drums/shadows":
+        denied = _auth_get()
+        if denied:
+            return denied
+        layer = req.query.get("layer") or "history"
+        ds = _svc("drums_svc")
+        board = ds.shadow_drafts() if layer == "shadow" else ds.shadow_history()
+        return json_bytes(board) + (None, None, None)
+
+    if method == "POST" and path == "/api/drums/register":
+        auth_out = _auth_write()
+        if isinstance(auth_out, tuple) and len(auth_out) == 2:
+            return auth_out[1]
+        u = auth_out
+        try:
+            item = _svc("drums_svc").create_item(body or {}, u["username"])
+        except GateRefused as e:
+            return json_bytes(
+                {"error": str(e), "refuse_code": e.code, "detail": e.detail, "ok": False},
+                409,
+            ) + (None, None, None)
+        except ValueError as e:
+            return json_bytes({"error": str(e)}, 400) + (None, None, None)
+        return json_bytes({"item": item, "ok": True}) + (None, None, None)
+
+    if method == "GET" and path == "/api/neuts/sidebar":
+        denied = _auth_get()
+        if denied:
+            return denied
+        return json_bytes(_svc("neuts_svc").sidebar()) + (None, None, None)
+
+    if method == "GET" and path == "/api/dyes/bindings":
+        denied = _auth_get()
+        if denied:
+            return denied
+        return json_bytes(_svc("dyes_svc").binding_board()) + (None, None, None)
+
     from services import API_MAP
     for slug, modname in API_MAP.items():
         base = f"/api/{slug}"
@@ -154,6 +259,12 @@ def handle(method: str, path: str, body: dict | None, cookies: dict, headers: di
             svc = import_module(f"services.{modname}")
             try:
                 item = svc.create_item(body or {}, u["username"])
+            except GateRefused as e:
+                # LT04 门闩拒绝（pickles/drums/neuts/dyes 写口共用）：409 + 结构化拒因码
+                return json_bytes(
+                    {"error": str(e), "refuse_code": e.code, "detail": e.detail, "ok": False},
+                    409,
+                ) + (None, None, None)
             except ValueError as e:
                 return json_bytes({"error": str(e)}, 400) + (None, None, None)
             return json_bytes({"item": item}) + (None, None, None)

@@ -16,23 +16,60 @@
       <p id="session-banner" class="muted">加载会话…</p>
     </header>
     <div id="flash-bar" class="flash hidden"></div>
+
+    <!-- LT04 · 转鼓候场分镜（乙切流读模型：只记心愿 + SD- 影子，绝不抬头为正式鼓次号） -->
+    <section class="card lt04-panel">
+      <div class="card-head">
+        <h2>转鼓候场分镜 <span class="chip warn">切流队列 · 非正式</span></h2>
+        <button type="button" id="btn-waiting-refresh" class="btn-mini">刷新分镜</button>
+      </div>
+      <p class="section-note" id="waiting-rule">加载中…</p>
+      <div class="lt04-toolbar">
+        <span class="muted" style="font-size:13px">分镜排序（只改顺序，不改变收口灯色）：</span>
+        <button type="button" id="btn-sort-seq" class="btn-mini btn-ghost" aria-pressed="true">按候场序号 ↑</button>
+        <button type="button" id="btn-sort-desc" class="btn-mini btn-ghost" aria-pressed="false">按候场序号 ↓</button>
+        <span class="spacer"></span>
+        <span id="waiting-sort-state" class="muted" style="font-size:12px"></span>
+      </div>
+      <div class="board-stats" id="waiting-stats"></div>
+      <div id="waiting-board" class="storyboard"><p class="muted">加载中…</p></div>
+    </section>
+
+    <!-- LT04 · 铬浴补水线：三处不得超前记正式之一 -->
+    <section class="card lt04-panel">
+      <div class="card-head"><h2>铬浴补水线 <span class="chip warn">影子估算 · 不入 tan_drum.chrome_pct</span></h2></div>
+      <p class="section-note">未收口槽的抢登铬量只作为补水/备浴估算挂在候场心愿与 SD 影子凭证上；收口放行后的正式转鼓才写入铬耗主账。</p>
+      <div id="chrome-line"><p class="muted">加载中…</p></div>
+    </section>
+
+    <!-- LT04 · 影子凭证分层：活动草稿 / 收口后只读历史 -->
+    <section class="card lt04-panel">
+      <div class="card-head"><h2>影子鼓凭证分层</h2></div>
+      <div class="tabs">
+        <button type="button" id="tab-shadow-draft" class="btn-mini btn-ghost" aria-pressed="false">影子草稿层 shadow</button>
+        <button type="button" id="tab-shadow-history" class="btn-mini btn-ghost" aria-pressed="true">只读历史层 history（收口归档）</button>
+      </div>
+      <div id="shadow-board"><p class="muted">加载中…</p></div>
+    </section>
+
     <section class="card">
-      <div class="card-head"><h2>在仓数据</h2><button type="button" id="btn-refresh">刷新</button></div>
+      <div class="card-head"><h2>正式鼓档 tan_drum · 转鼓主区计数</h2><button type="button" id="btn-refresh">刷新</button></div>
+      <p class="section-note">主区计数只认本表。未收口浸酸槽上的登记被门闩挡回时本表零增长（计数冻结）；下方表单同样经过 LT04 写口门闩。</p>
       <div id="data-table"></div>
     </section>
     <section class="card">
-      <h2>本工序写入</h2>
+      <h2>本工序写入（正式转鼓登记 · 过门闩）</h2>
       <form id="action-form" class="grid-form" data-write-only>
-        <label>drum_no<input name="drum_no" type="text" required /></label>
-        <label>hide_lot<input name="hide_lot" type="text" required /></label>
-        <label>chrome_pct<input name="chrome_pct" type="number" required /></label>
-        <label>status<input name="status" type="text" required /></label>
+        <label>drum_no（正式鼓次号）<input name="drum_no" type="text" required placeholder="如 DRUM-2026-001" /></label>
+        <label>hide_lot（须与已收口浸酸槽血缘一致）<input name="hide_lot" type="text" required /></label>
+        <label>chrome_pct<input name="chrome_pct" type="number" step="0.1" required /></label>
+        <label>status<input name="status" type="text" required placeholder="待开" /></label>
         <label>note<input name="note" type="text" /></label>
-        <button type="submit" data-write-only>提交写入</button>
+        <button type="submit" data-write-only>提交正式登记</button>
       </form>
     </section>
     <section class="card">
-      <h2>工序汇总</h2>
+      <h2>工序汇总（主区计数冻结对照）</h2>
       <pre id="summary-box" class="mono"></pre>
     </section>
     <section class="card">

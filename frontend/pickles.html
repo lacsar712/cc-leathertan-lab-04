@@ -16,8 +16,49 @@
       <p id="session-banner" class="muted">加载会话…</p>
     </header>
     <div id="flash-bar" class="flash hidden"></div>
+
+    <!-- LT04 · 酸槽占灯 / 槽位占用针 -->
+    <section class="card lt04-panel">
+      <div class="card-head">
+        <h2>酸槽占灯 · 槽位占用针</h2>
+        <button type="button" id="btn-occupancy-refresh" class="btn-mini">刷新占灯</button>
+      </div>
+      <p class="section-note" id="occupancy-rule">加载中…</p>
+      <div class="board-stats" id="occupancy-stats"></div>
+      <div id="occupancy-board"><p class="muted">加载中…</p></div>
+    </section>
+
+    <!-- LT04 · 浸酸详情卡（拒因码回写 / 收口戳不离槽 / 详情点登记转鼓） -->
+    <section class="card lt04-panel">
+      <div class="card-head"><h2>浸酸详情卡</h2></div>
+      <p class="section-note">在上方占灯行点「详情卡」选择酸槽；未收口槽在此登记转鼓会被写口门闩挡回，拒因码即时回写本卡。</p>
+      <div id="detail-body"><p class="muted">请选择一个酸槽查看详情卡。</p></div>
+
+      <div id="register-result"></div>
+
+      <form id="register-form" class="inline-form" data-write-only>
+        <label>当前槽位
+          <input id="reg-slot-label" type="text" readonly placeholder="未选择酸槽" />
+        </label>
+        <label>申请鼓次号（不抬头为正式号）
+          <input name="drum_no" id="reg-drum-no" type="text" placeholder="如 DRUM-STEAL-01" />
+        </label>
+        <label>铬浴补水估算 chrome_pct
+          <input name="chrome_pct" id="reg-chrome" type="number" step="0.1" min="0" placeholder="如 3.8" />
+        </label>
+        <button type="submit" class="btn-mini btn-danger">在该槽登记转鼓</button>
+      </form>
+
+      <form id="close-form" class="inline-form" data-write-only>
+        <label>收口戳（留空自动生成 LT04-CLOSE:…，戳只盖在本槽行）
+          <input name="close_stamp" id="close-stamp-input" type="text" placeholder="LT04-CLOSE:..." />
+        </label>
+        <button type="submit" class="btn-mini btn-green">督导收口 · 盖收口戳</button>
+      </form>
+    </section>
+
     <section class="card">
-      <div class="card-head"><h2>在仓数据</h2><button type="button" id="btn-refresh">刷新</button></div>
+      <div class="card-head"><h2>在仓数据（浸酸槽主表）</h2><button type="button" id="btn-refresh">刷新</button></div>
       <div id="data-table"></div>
     </section>
     <section class="card">
@@ -26,7 +67,7 @@
         <label>pickle_no<input name="pickle_no" type="text" required /></label>
         <label>hide_lot<input name="hide_lot" type="text" required /></label>
         <label>ph<input name="ph" type="number" required /></label>
-        <label>status<input name="status" type="text" required /></label>
+        <label>status<input name="status" type="text" required placeholder="试酸 / 已收口" /></label>
         <label>note<input name="note" type="text" /></label>
         <button type="submit" data-write-only>提交写入</button>
       </form>

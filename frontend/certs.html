@@ -16,8 +16,32 @@
       <p id="session-banner" class="muted">加载会话…</p>
     </header>
     <div id="flash-bar" class="flash hidden"></div>
+
+    <!-- LT04 · 结案键与鼓跨表联查 · 双写对账 -->
+    <section class="card lt04-panel">
+      <div class="card-head">
+        <h2>结案键 × 鼓跨表联查 · 双写对账</h2>
+        <button type="button" id="btn-reconcile" class="btn-mini">重新对账</button>
+      </div>
+      <p class="section-note" id="reconcile-rule">加载中…</p>
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0">
+        <span id="reconcile-badge" class="badge-balanced bad">对账中…</span>
+        <span class="muted" id="reconcile-generated"></span>
+      </div>
+      <div class="board-stats" id="reconcile-stats"></div>
+      <div id="reconcile-issues"></div>
+      <h3>结案键 ↔ 正式鼓配对（收口血缘双写）</h3>
+      <div id="matched-pairs"></div>
+      <h3 style="margin-top:16px">逐槽台账</h3>
+      <div id="slot-ledger"></div>
+      <details style="margin-top:12px">
+        <summary class="muted" style="cursor:pointer">查看对账原始 JSON</summary>
+        <pre id="reconcile-raw" class="mono"></pre>
+      </details>
+    </section>
+
     <section class="card">
-      <div class="card-head"><h2>在仓数据</h2><button type="button" id="btn-refresh">刷新</button></div>
+      <div class="card-head"><h2>在仓数据（出厂鞣制签）</h2><button type="button" id="btn-refresh">刷新</button></div>
       <div id="data-table"></div>
     </section>
     <section class="card">
@@ -25,7 +49,7 @@
       <form id="action-form" class="grid-form" data-write-only>
         <label>cert_no<input name="cert_no" type="text" required /></label>
         <label>drum_no<input name="drum_no" type="text" required /></label>
-        <label>grade<input name="grade" type="number" required /></label>
+        <label>grade<input name="grade" type="number" step="0.1" required /></label>
         <label>status<input name="status" type="text" required /></label>
         <label>note<input name="note" type="text" /></label>
         <button type="submit" data-write-only>提交写入</button>

@@ -1,10 +1,17 @@
 # -*- coding: utf-8 -*-
-"""皮革鞣制台 · 中和复鞣（轧染色牢度/硫变仪/层压抽真空/奶酪盐渍/渥堆翻堆/宝石切向/钟表游丝 禁同骨）。"""
+"""皮革鞣制台 · 中和复鞣（LT04：中和标尺侧栏——未收口占槽不得涂渗透绿）。"""
 from __future__ import annotations
 
 from typing import Any
 
 from db import audit, connect, now_iso
+from services.lt04_common import (
+    ISSUE_UNCLOSED_FORMAL_DRUM,
+    REFUSE_UNCLOSED,
+    GateRefused,
+    is_closed_pickle,
+    slot_key_of,
+)
 
 
 def list_items(limit: int = 200) -> list[dict[str, Any]]:
@@ -33,6 +40,28 @@ def create_item(payload: dict[str, Any], actor: str) -> dict[str, Any]:
     if data.get("status") in (None, ""):
         raise ValueError("status不能为空")
     data["retan_pct"] = float(data["retan_pct"])
+    # LT04 中和写口守卫：挂靠的正式鼓若属于未收口浸酸血缘，整笔拒绑（拒因码回传）
+    drum_no = str(data.get("drum_no") or "").strip()
+    if drum_no:
+        with connect() as conn:
+            drum_row = conn.execute(
+                "SELECT * FROM tan_drum WHERE drum_no=? ORDER BY id DESC LIMIT 1", (drum_no,)
+            ).fetchone()
+            if drum_row is not None:
+                d = dict(drum_row)
+                p_row = conn.execute(
+                    "SELECT * FROM pickle_bath WHERE hide_lot=? ORDER BY id DESC LIMIT 1",
+                    (d.get("hide_lot"),),
+                ).fetchone()
+                if p_row is not None and not is_closed_pickle(dict(p_row)):
+                    p = dict(p_row)
+                    raise GateRefused(
+                        REFUSE_UNCLOSED,
+                        f"中和挂靠被标尺挡回：鼓次 {drum_no} 的浸酸血缘槽 "
+                        f"{slot_key_of(p)} 未收口（侧栏红灯、不可渗透）；拒因码 {REFUSE_UNCLOSED}",
+                        {"drum_no": drum_no, "slot_key": slot_key_of(p),
+                         "hide_lot": p.get("hide_lot"), "refuse_code": REFUSE_UNCLOSED},
+                    )
     data["created_at"] = now_iso()
     data["updated_at"] = now_iso()
     data["actor"] = actor or data.get("actor") or "system"
@@ -72,6 +101,117 @@ def update_status(item_id: int, status: str, actor: str) -> dict[str, Any]:
     if not item:
         raise ValueError("记录不存在")
     return item
+
+
+# ===================== LT04 · 中和标尺（渗透侧栏） =====================
+
+def sidebar() -> dict[str, Any]:
+    """中和复鞣标尺侧栏：逐槽判定可渗透颜色与挂靠名单。
+
+    绿灯条件（全部满足）：浸酸槽有收口戳/收口态 AND 该 hide_lot 血缘内存在
+    tan_drum 正式鼓引用。未收口占槽（哪怕候场队列里已有心愿/SD 影子，甚至
+    被绕过写出非法正式鼓）一律红灯，挂靠名单留空，并报偷登问题码。
+    bindable_drums 只含 ref_class='formal' 的已收口血缘鼓，影子/心愿引用
+    永远不进入该列表 —— 收口前后两套鼓引用不混读。
+    """
+    with connect() as conn:
+        pickles = [dict(r) for r in conn.execute("SELECT * FROM pickle_bath ORDER BY id ASC").fetchall()]
+        drums = [dict(r) for r in conn.execute("SELECT * FROM tan_drum ORDER BY id ASC").fetchall()]
+        neuts = [dict(r) for r in conn.execute("SELECT * FROM neutral_retan ORDER BY id ASC").fetchall()]
+        shadows = [dict(r) for r in conn.execute("SELECT * FROM drum_shadow ORDER BY id ASC").fetchall()]
+
+    drums_by_lot: dict[str, list[dict[str, Any]]] = {}
+    for d in drums:
+        drums_by_lot.setdefault(str(d.get("hide_lot")), []).append(d)
+    neut_by_drum: dict[str, list[dict[str, Any]]] = {}
+    for n in neuts:
+        neut_by_drum.setdefault(str(n.get("drum_no")), []).append(n)
+    shadow_draft_nos = sorted({str(s.get("draft_drum_no")) for s in shadows if s.get("draft_drum_no")})
+
+    slots: list[dict[str, Any]] = []
+    bindable: list[dict[str, Any]] = []
+    red_count = green_count = amber_count = 0
+
+    for p in pickles:
+        key = slot_key_of(p)
+        closed = is_closed_pickle(p)
+        lot = str(p.get("hide_lot") or "")
+        slot_drums = drums_by_lot.get(lot, [])
+
+        issues: list[dict[str, str]] = []
+        if closed and slot_drums:
+            lamp, permeable, reason_code = "green", True, None
+            reason_text = "已收口槽位血缘集合内存在正式鼓次，可渗透挂接中和"
+            green_count += 1
+        elif closed:
+            lamp, permeable, reason_code = "amber", False, "LT04-CLOSED-NO-DRUM"
+            reason_text = "浸酸已收口但血缘内尚无正式鼓次，待鞣制转鼓登记"
+            amber_count += 1
+        else:
+            lamp, permeable, reason_code = "red", False, REFUSE_UNCLOSED
+            reason_text = "占槽未收口（结案灯红）：中和侧栏禁涂渗透绿，挂靠名单留空"
+            red_count += 1
+            if slot_drums:
+                issues.append({
+                    "code": ISSUE_UNCLOSED_FORMAL_DRUM,
+                    "text": f"未收口槽 {key} 血缘内竟有 {len(slot_drums)} 笔正式鼓档（偷登漏网），标尺仍红",
+                })
+
+        # 挂靠名单只从“可渗透”槽的正式鼓上取；未达标槽强制留空
+        affiliations: list[dict[str, Any]] = []
+        if permeable:
+            for d in slot_drums:
+                affiliations.extend(neut_by_drum.get(str(d["drum_no"]), []))
+
+        slots.append({
+            "slot_key": key,
+            "pickle_id": p.get("id"),
+            "pickle_no": p.get("pickle_no"),
+            "hide_lot": lot,
+            "status": p.get("status"),
+            "closed": closed,
+            "lamp": lamp,
+            "green": lamp == "green",
+            "permeable": permeable,
+            "reason_code": reason_code,
+            "reason_text": reason_text,
+            "issues": issues,
+            "close_stamp": p.get("close_stamp"),
+            "formal_drums": [
+                {"id": d.get("id"), "drum_no": d.get("drum_no"), "status": d.get("status")}
+                for d in slot_drums
+            ],
+            "affiliations": affiliations,
+            "affiliation_count": len(affiliations),
+        })
+
+        if permeable:
+            for d in slot_drums:
+                bindable.append({
+                    "drum_id": d.get("id"),
+                    "drum_no": d.get("drum_no"),
+                    "hide_lot": lot,
+                    "pickle_no": p.get("pickle_no"),
+                    "slot_key": key,
+                    "close_stamp": p.get("close_stamp"),
+                    "lineage_key": lot,
+                    "ref_class": "formal",
+                    "status": d.get("status"),
+                })
+
+    bindable_nos = {b["drum_no"] for b in bindable}
+    return {
+        "title": "中和标尺 · 挂靠侧栏",
+        "rule": "仅已收口槽位血缘集合(close_stamp)内的正式 tan_drum 引用可给渗透绿；"
+                "候场心愿/SD-影子/未收口占槽一律红灯；两套鼓引用分层禁止混读",
+        "slots": slots,
+        "bindable_drums": bindable,
+        "affiliation_list": [n for n in neuts if str(n.get("drum_no")) in bindable_nos],
+        "red_count": red_count,
+        "green_count": green_count,
+        "amber_count": amber_count,
+        "shadow_refs_excluded": shadow_draft_nos,
+    }
 
 
 def search_keyword(kw: str) -> list[dict[str, Any]]:

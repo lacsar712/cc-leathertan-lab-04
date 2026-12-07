@@ -18,7 +18,7 @@ def rule_hides_entry(row: dict[str, Any] | None = None) -> dict[str, Any]:
         "table": 'raw_hide',
         "status": status,
         "default_status": '草稿',
-        "hint": f"{title}当前态={{status}}；主链={{CHAIN}}",
+        "hint": f"当前态={status}；主链={CHAIN}",
     }
 
 def rule_hides_blockers(row: dict[str, Any] | None = None) -> list[str]:
@@ -42,7 +42,7 @@ def rule_limes_entry(row: dict[str, Any] | None = None) -> dict[str, Any]:
         "table": 'lime_unhair',
         "status": status,
         "default_status": '试灰',
-        "hint": f"{title}当前态={{status}}；主链={{CHAIN}}",
+        "hint": f"当前态={status}；主链={CHAIN}",
     }
 
 def rule_limes_blockers(row: dict[str, Any] | None = None) -> list[str]:
@@ -66,7 +66,7 @@ def rule_pickles_entry(row: dict[str, Any] | None = None) -> dict[str, Any]:
         "table": 'pickle_bath',
         "status": status,
         "default_status": '试酸',
-        "hint": f"{title}当前态={{status}}；主链={{CHAIN}}",
+        "hint": f"当前态={status}；主链={CHAIN}",
     }
 
 def rule_pickles_blockers(row: dict[str, Any] | None = None) -> list[str]:
@@ -90,7 +90,7 @@ def rule_drums_entry(row: dict[str, Any] | None = None) -> dict[str, Any]:
         "table": 'tan_drum',
         "status": status,
         "default_status": '待开',
-        "hint": f"{title}当前态={{status}}；主链={{CHAIN}}",
+        "hint": f"当前态={status}；主链={CHAIN}",
     }
 
 def rule_drums_blockers(row: dict[str, Any] | None = None) -> list[str]:
@@ -114,7 +114,7 @@ def rule_neuts_entry(row: dict[str, Any] | None = None) -> dict[str, Any]:
         "table": 'neutral_retan',
         "status": status,
         "default_status": '进行中',
-        "hint": f"{title}当前态={{status}}；主链={{CHAIN}}",
+        "hint": f"当前态={status}；主链={CHAIN}",
     }
 
 def rule_neuts_blockers(row: dict[str, Any] | None = None) -> list[str]:
@@ -138,7 +138,7 @@ def rule_dyes_entry(row: dict[str, Any] | None = None) -> dict[str, Any]:
         "table": 'dye_fatliquor',
         "status": status,
         "default_status": '待染',
-        "hint": f"{title}当前态={{status}}；主链={{CHAIN}}",
+        "hint": f"当前态={status}；主链={CHAIN}",
     }
 
 def rule_dyes_blockers(row: dict[str, Any] | None = None) -> list[str]:
@@ -162,7 +162,7 @@ def rule_dries_entry(row: dict[str, Any] | None = None) -> dict[str, Any]:
         "table": 'dry_set',
         "status": status,
         "default_status": '未干',
-        "hint": f"{title}当前态={{status}}；主链={{CHAIN}}",
+        "hint": f"当前态={status}；主链={CHAIN}",
     }
 
 def rule_dries_blockers(row: dict[str, Any] | None = None) -> list[str]:
@@ -186,7 +186,7 @@ def rule_certs_entry(row: dict[str, Any] | None = None) -> dict[str, Any]:
         "table": 'tan_cert',
         "status": status,
         "default_status": '草稿',
-        "hint": f"{title}当前态={{status}}；主链={{CHAIN}}",
+        "hint": f"当前态={status}；主链={CHAIN}",
     }
 
 def rule_certs_blockers(row: dict[str, Any] | None = None) -> list[str]:

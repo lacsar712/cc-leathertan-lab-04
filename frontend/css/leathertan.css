@@ -32,3 +32,69 @@ body:not(.login-shell){display:grid;grid-template-columns:220px 1fr}
 .side a.active,.side a:hover{background:rgba(143,191,122,.15);color:var(--accent)}
 .brand{display:block;font-weight:700;color:var(--accent);margin-bottom:12px}
 
+/* ===================== LT04 · 未闭酸偷登鼓：占灯/候场/标尺/对账 ===================== */
+.lamp{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.lamp-red{background:#e05a4a;box-shadow:0 0 8px #e05a4a;animation:lt04-lamp-pulse 1.6s ease-in-out infinite}
+.lamp-green{background:#5fbf7a;box-shadow:0 0 8px rgba(95,191,122,.8)}
+.lamp-amber{background:#e0a94a;box-shadow:0 0 8px rgba(224,169,74,.8)}
+@keyframes lt04-lamp-pulse{0%,100%{opacity:1}50%{opacity:.45}}
+.lamp-label{font-size:12.5px;font-weight:600}
+.lamp-red-text{color:#ef8a7c}.lamp-green-text{color:#8fd6a6}.lamp-amber-text{color:#e8c074}
+.board-stats{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 12px}
+.stat-tile{background:#00000026;border:1px solid var(--line);border-radius:10px;padding:8px 14px;min-width:104px}
+.stat-tile .num{display:block;font-size:1.45rem;font-weight:700;line-height:1.2}
+.stat-tile .cap{font-size:12px;color:var(--muted)}
+.stat-tile.red .num{color:#ef8a7c}.stat-tile.green .num{color:#8fd6a6}.stat-tile.amber .num{color:#e8c074}
+.stat-tile.gold .num{color:var(--accent)}
+.slot-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+.slot-card{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#00000022}
+.slot-card.red{border-left:4px solid #e05a4a}
+.slot-card.green{border-left:4px solid #5fbf7a}
+.slot-card.amber{border-left:4px solid #e0a94a}
+.slot-card h3{margin:0 0 6px;font-size:15px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.kv{display:grid;grid-template-columns:92px 1fr;gap:3px 8px;font-size:12.5px;margin:6px 0}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;word-break:break-all}
+.btn-mini{padding:5px 10px;font-size:12px;border-radius:7px;margin:3px 4px 0 0;font-weight:600}
+.btn-ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.btn-danger{background:#8a3a2e;color:#ffe9e4}
+.btn-green{background:#2f6b43;color:#eafff2}
+.btn[disabled],button[disabled]{opacity:.45;cursor:not-allowed}
+.storyboard{display:flex;flex-direction:column;gap:10px}
+.shot{display:grid;grid-template-columns:46px 1fr;gap:10px;align-items:start;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#00000022}
+.shot.red{border-left:4px solid #e05a4a}
+.shot.green{border-left:4px solid #5fbf7a}
+.shot .seq{font-size:20px;font-weight:700;color:var(--accent);text-align:center;border-right:1px solid var(--line);padding-right:8px}
+.shot-body{min-width:0}
+.shot-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.ref-tag{font-family:ui-monospace,Consolas,monospace;font-size:12px;padding:1px 6px;border-radius:6px;background:#00000040;border:1px solid var(--line);white-space:nowrap}
+.ref-tag.shadow{color:#e8c074;border-color:#7a6230}
+.ref-tag.formal{color:#8fd6a6;border-color:#3f7a55}
+.ref-tag.requested{color:#e8c074;border-color:#7a5a28;border-style:dashed}
+.code-chip{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:#ffb4a8;background:#5a2a2a66;border:1px solid #8a4a3e;border-radius:6px;padding:1px 6px;white-space:nowrap}
+.code-chip.ok-code{color:#a9e6bd;background:#2a5a3a66;border-color:#3f7a55}
+.refuse-panel{border:1px solid #8a4a3e;background:#5a2a2a44;border-radius:10px;padding:10px 12px;margin:10px 0}
+.refuse-panel h4{margin:0 0 6px;color:#ffb4a8;font-size:14px}
+.refuse-panel .mono{font-size:12px}
+.ok-panel{border:1px solid #3f7a55;background:#2a5a3a33;border-radius:10px;padding:10px 12px;margin:10px 0}
+.detail-grid{display:grid;grid-template-columns:1fr;gap:12px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.tabs button[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:1px}
+.badge-balanced{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:700;padding:6px 16px;border-radius:999px}
+.badge-balanced.ok{color:#0e2a18;background:#5fbf7a}
+.badge-balanced.bad{color:#ffe9e4;background:#a83a2e}
+.issue-list{margin:6px 0;padding-left:18px;font-size:12.5px}
+.issue-list li{margin:2px 0}
+.cross-line{border:1px dashed #7a6230;border-radius:10px;padding:8px 12px;background:rgba(201,165,90,.06);font-size:13px;margin:8px 0}
+.inline-form{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-top:8px}
+.inline-form label{min-width:150px;flex:1}
+table.tight td,table.tight th{font-size:12.5px;padding:5px 6px}
+.section-note{font-size:12.5px;color:var(--muted);margin:6px 0 10px;line-height:1.6}
+.two-col{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:14px}
+.lt04-panel h2{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lt04-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0 10px}
+.lt04-toolbar .spacer{flex:1}
+.empty-note{padding:14px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:10px;font-size:13px}
+.affil-list{margin:4px 0;padding-left:16px;font-size:12.5px}
+.affil-list li{margin:2px 0}
+

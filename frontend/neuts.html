@@ -16,20 +16,37 @@
       <p id="session-banner" class="muted">加载会话…</p>
     </header>
     <div id="flash-bar" class="flash hidden"></div>
+
+    <!-- LT04 · 中和标尺侧栏：未收口占槽恒红，挂靠名单留空；只认已收口血缘内正式鼓 -->
+    <section class="card lt04-panel">
+      <div class="card-head">
+        <h2>中和标尺 · 挂靠侧栏</h2>
+        <button type="button" id="btn-sidebar-refresh" class="btn-mini">刷新标尺</button>
+      </div>
+      <p class="section-note" id="sidebar-rule">加载中…</p>
+      <div class="board-stats" id="sidebar-stats"></div>
+      <div id="sidebar-board"><p class="muted">加载中…</p></div>
+      <div class="cross-line" id="shadow-excluded"></div>
+    </section>
+
     <section class="card">
-      <div class="card-head"><h2>在仓数据</h2><button type="button" id="btn-refresh">刷新</button></div>
+      <div class="card-head"><h2>在仓数据（中和复鞣记录）</h2><button type="button" id="btn-refresh">刷新</button></div>
       <div id="data-table"></div>
     </section>
     <section class="card">
-      <h2>本工序写入</h2>
+      <h2>本工序写入（挂靠受标尺守卫）</h2>
       <form id="action-form" class="grid-form" data-write-only>
         <label>neut_no<input name="neut_no" type="text" required /></label>
-        <label>drum_no<input name="drum_no" type="text" required /></label>
-        <label>retan_pct<input name="retan_pct" type="number" required /></label>
-        <label>status<input name="status" type="text" required /></label>
+        <label>drum_no（仅可选择绿灯槽血缘内正式鼓）
+          <input name="drum_no" id="neut-drum-no" type="text" list="bindable-drum-list" required placeholder="如 DRUM-LT04-OK" />
+          <datalist id="bindable-drum-list"></datalist>
+        </label>
+        <label>retan_pct<input name="retan_pct" type="number" step="0.1" required /></label>
+        <label>status<input name="status" type="text" required placeholder="进行中" /></label>
         <label>note<input name="note" type="text" /></label>
-        <button type="submit" data-write-only>提交写入</button>
+        <button type="submit" data-write-only>提交挂靠</button>
       </form>
+      <p class="section-note">手填未收口血缘内的鼓次（含非法偷登正式鼓）会被写口整笔挡回并返回拒因码 <span class="code-chip">LT04-PICKLE-UNCLOSED</span>。</p>
     </section>
     <section class="card">
       <h2>工序汇总</h2>
